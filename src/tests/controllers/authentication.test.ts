@@ -1,32 +1,20 @@
-const request = require('supertest');
-const app = require('../../app');
-const { buildUser, createUser } = require('../factories/user.factory');
-const { resetDatabase, closeDatabase } = require('../helpers/db');
-const bcrypt = require('bcrypt');
+import request from 'supertest';
+import bcrypt from 'bcrypt';
+import app from '../../app';
+import { buildUser, createUser } from '../factories/user.factory';
+import { resetDatabase, closeDatabase } from '../helpers/db';
 
-beforeEach(async () => await resetDatabase());
+beforeEach(async () => {
+  await resetDatabase();
+});
 
-afterAll(async () => await closeDatabase());
-
-// Muy basico
-// describe('POST /signup', () => {
-//   test('crea un usuario y devuelve el jwt de este', async () => {
-//     const response = await request(app.callback())
-//       .post('/signup')
-//       .send(buildUser())
-//       .set('Accept', 'application/json')
-//       .expect(201);
-//     // .expect('Content-Type', /application\/json/);
-
-//     expect(response.body.user).toBeDefined();
-//     expect(response.body.access_token).toBeDefined();
-//     expect(response.body.token_type).toBeDefined();
-//   });
-// });
+afterAll(async () => {
+  await closeDatabase();
+});
 
 describe('POST /signup', () => {
   test('crea un usuario y retorna credenciales JWT válidas', async () => {
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/signup')
       .send(buildUser())
       .expect(201)
@@ -51,7 +39,7 @@ describe('POST /signup', () => {
 
   test('error por intentar crear un usuario con un email que ya existe', async () => {
     const user = await createUser();
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/signup')
       .send({
         username: user.username,
@@ -65,7 +53,7 @@ describe('POST /signup', () => {
   });
 
   test('error por intentar crear un usuario con email invalido', async () => {
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/signup')
       .send(buildUser({ email: 'emailinvalido' }))
       .expect(400);
@@ -80,7 +68,7 @@ describe('POST /login', () => {
     const hashedPassword = await bcrypt.hash('Password1$', saltRounds);
     const user = await createUser({ password: hashedPassword });
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/login')
       .send({
         email: user.email,
@@ -104,7 +92,7 @@ describe('POST /login', () => {
   });
 
   test('error por no proporcionar un email correcto', async () => {
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/login')
       .send({
         email: 'emailquenoexiste',
@@ -117,7 +105,7 @@ describe('POST /login', () => {
   });
 
   test('error por no proporcionar un email', async () => {
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/login')
       .send({
         password: 'nada que ver',
@@ -125,7 +113,6 @@ describe('POST /login', () => {
       .expect(400)
       .expect('Content-Type', /text\/plain/);
 
-    // entra al catch haciendo findOne con undefined y bcrypt.compare con undefined
     expect(response.text.toLowerCase()).toMatch(/could not sign in/);
   });
 
@@ -134,7 +121,7 @@ describe('POST /login', () => {
     const hashedPassword = await bcrypt.hash('Password1$', saltRounds);
     const user = await createUser({ password: hashedPassword });
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/login')
       .send({
         email: user.email,
@@ -151,7 +138,7 @@ describe('POST /login', () => {
     const hashedPassword = await bcrypt.hash('Password1$', saltRounds);
     const user = await createUser({ password: hashedPassword });
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/login')
       .send({
         email: user.email,

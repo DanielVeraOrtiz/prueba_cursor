@@ -1,4 +1,4 @@
-const { createToken } = require('../../lib/auth/jwt');
+import { createToken } from '../../lib/auth/jwt';
 
 describe('probar que funciona con los datos a utilizar', () => {
   test('no lanza error con datos validos', () => {

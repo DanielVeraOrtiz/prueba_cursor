@@ -1,10 +1,10 @@
-const app = require('../../app');
-const request = require('supertest');
-const { createToken } = require('../../lib/auth/jwt');
-const { createUser } = require('../factories/user.factory');
-const { resetDatabase, closeDatabase } = require('../helpers/db');
-const { createGame, buildGame } = require('../factories/game.factory');
-const { createFavorite } = require('../factories/favorite.factory');
+import request from 'supertest';
+import app from '../../app';
+import { createToken } from '../../lib/auth/jwt';
+import { createUser } from '../factories/user.factory';
+import { resetDatabase, closeDatabase } from '../helpers/db';
+import { createGame, buildGame } from '../factories/game.factory';
+import { createFavorite } from '../factories/favorite.factory';
 
 beforeEach(async () => {
   await resetDatabase();
@@ -23,33 +23,37 @@ beforeEach(async () => {
   await createFavorite(users[1].id, games[1].id);
 });
 
-afterAll(async () => await closeDatabase());
+afterAll(async () => {
+  await closeDatabase();
+});
 
 describe('GET /favorites/me', () => {
   test('obtener todos mis favoritos de la forma correcta', async () => {
     const token = createToken(['user'], 1, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/favorites/me')
       .set('Authorization', `Bearer ${token}`)
       .expect(200)
       .expect('Content-Type', /application\/json/);
 
     expect(response.body).toHaveLength(2);
-    response.body.forEach((favorite) => {
-      expect(favorite).toMatchObject({
-        id: expect.any(Number),
-        user_id: 1,
-        game_id: expect.any(Number),
-        game: expect.any(Object),
-      });
-    });
+    response.body.forEach(
+      (favorite: { id: unknown; user_id: number; game_id: unknown; game: unknown }) => {
+        expect(favorite).toMatchObject({
+          id: expect.any(Number),
+          user_id: 1,
+          game_id: expect.any(Number),
+          game: expect.any(Object),
+        });
+      },
+    );
   });
 
   test('error por obtener todos los favoritos de un usuario queno existe', async () => {
     const token = createToken(['user'], 99999, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/favorites/me')
       .set('Authorization', `Bearer ${token}`)
       .expect(400)
@@ -63,7 +67,7 @@ describe('GET /favorites/:gameid', () => {
   test('obtener un favorito de forma correcta', async () => {
     const token = createToken(['user'], 1, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/favorites/1')
       .set('Authorization', `Bearer ${token}`)
       .expect(200)
@@ -79,7 +83,7 @@ describe('GET /favorites/:gameid', () => {
   test('error por buscar un favorito que no tiene un usuario', async () => {
     const token = createToken(['user'], 1, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/favorites/3')
       .set('Authorization', `Bearer ${token}`)
       .expect(400)
@@ -91,7 +95,7 @@ describe('GET /favorites/:gameid', () => {
   test('error por buscar el favorito de un usuario que no existe', async () => {
     const token = createToken(['user'], 10, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/favorites/1')
       .set('Authorization', `Bearer ${token}`)
       .expect(400)
@@ -103,7 +107,7 @@ describe('GET /favorites/:gameid', () => {
   test('error por mandar un dato de tipo incorrecto en la ruta', async () => {
     const token = createToken(['user'], 10, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/favorites/d')
       .set('Authorization', `Bearer ${token}`)
       .expect(400)
@@ -125,7 +129,7 @@ describe('POST /favorites/', () => {
       ...game,
     };
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/favorites/')
       .set('Authorization', `Bearer ${token}`)
       .send(favorite)
@@ -147,7 +151,7 @@ describe('POST /favorites/', () => {
       game_id: 1,
     };
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/favorites/')
       .set('Authorization', `Bearer ${token}`)
       .send(favorite)
@@ -168,7 +172,7 @@ describe('POST /favorites/', () => {
       user_id: 2,
     };
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .post('/favorites/')
       .set('Authorization', `Bearer ${token}`)
       .send(favorite)
@@ -183,10 +187,7 @@ describe('DELETE /favorites/:id', () => {
   test('borrar un favorito deforma exitosa', async () => {
     const token = createToken(['user'], 1, '24h');
 
-    const response = await request(app.callback())
-      .delete('/favorites/1')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
+    const response = await request(app).delete('/favorites/1').set('Authorization', `Bearer ${token}`).expect(200);
 
     expect(response.text).toBe('1');
   });
@@ -194,10 +195,7 @@ describe('DELETE /favorites/:id', () => {
   test('error al intentar borrar algo que no existe', async () => {
     const token = createToken(['user'], 1, '24h');
 
-    const response = await request(app.callback())
-      .delete('/favorites/3')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(404);
+    const response = await request(app).delete('/favorites/3').set('Authorization', `Bearer ${token}`).expect(404);
 
     expect(response.body).toBeDefined();
   });
@@ -205,10 +203,7 @@ describe('DELETE /favorites/:id', () => {
   test('error pasar en la ruta otro tipo de dato', async () => {
     const token = createToken(['user'], 1, '24h');
 
-    const response = await request(app.callback())
-      .delete('/favorites/d')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(500);
+    const response = await request(app).delete('/favorites/d').set('Authorization', `Bearer ${token}`).expect(500);
 
     expect(response.body).toBeDefined();
   });

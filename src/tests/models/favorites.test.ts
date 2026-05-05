@@ -1,12 +1,20 @@
-const { createUser, destroyUser, findUser } = require('../factories/user.factory');
-const { createGame, destroyGame, findGame } = require('../factories/game.factory');
-const { createFavorite, findFavorite, destroyFavorite } = require('../factories/favorite.factory');
-const { resetDatabase, closeDatabase } = require('../helpers/db');
-const { ValidationError, UniqueConstraintError, ForeignKeyConstraintError } = require('sequelize');
+import {
+  ValidationError,
+  UniqueConstraintError,
+  ForeignKeyConstraintError,
+} from 'sequelize';
+import { createUser, destroyUser, findUser } from '../factories/user.factory';
+import { createGame, destroyGame, findGame } from '../factories/game.factory';
+import { createFavorite, findFavorite, destroyFavorite } from '../factories/favorite.factory';
+import { resetDatabase, closeDatabase } from '../helpers/db';
 
-beforeEach(async () => await resetDatabase());
+beforeEach(async () => {
+  await resetDatabase();
+});
 
-afterAll(async () => await closeDatabase());
+afterAll(async () => {
+  await closeDatabase();
+});
 
 describe('creacion de valida de favorito y errores por campos sin rellenar', () => {
   test('creacion valida de favorito', async () => {
@@ -20,12 +28,12 @@ describe('creacion de valida de favorito y errores por campos sin rellenar', () 
 
   test('error por falta de user id', async () => {
     const game = await createGame();
-    await expect(createFavorite(null, game.id)).rejects.toThrow(ValidationError);
+    await expect(createFavorite(null as unknown as number, game.id)).rejects.toThrow(ValidationError);
   });
 
   test('error por falta de game id', async () => {
     const user = await createUser();
-    await expect(createFavorite(user.id, null)).rejects.toThrow(ValidationError);
+    await expect(createFavorite(user.id, null as unknown as number)).rejects.toThrow(ValidationError);
   });
 });
 

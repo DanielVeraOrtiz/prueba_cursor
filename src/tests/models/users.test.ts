@@ -1,15 +1,16 @@
-// Faltarian test cuando se tengan mas validaciones de largo min y maximo por ejemplo.
-// Tambien test de intentar meter otro tipo de dato en los campos y que de toThrow(DatabaseError)
-// (opcional en este caso)
-const { resetDatabase, closeDatabase } = require('../helpers/db');
-const { createUser, destroyUser } = require('../factories/user.factory');
-const { createGame, findGame } = require('../factories/game.factory');
-const { createFavorite } = require('../factories/favorite.factory');
-const { ValidationError, UniqueConstraintError } = require('sequelize');
+import { ValidationError, UniqueConstraintError } from 'sequelize';
+import { resetDatabase, closeDatabase } from '../helpers/db';
+import { createUser, destroyUser } from '../factories/user.factory';
+import { createGame, findGame } from '../factories/game.factory';
+import { createFavorite } from '../factories/favorite.factory';
 
-beforeEach(async () => await resetDatabase());
+beforeEach(async () => {
+  await resetDatabase();
+});
 
-afterAll(async () => await closeDatabase());
+afterAll(async () => {
+  await closeDatabase();
+});
 
 describe('crear usuarios probando rellenar todos los campos y solo rellenar algunos', () => {
   test('crear un usuario válido', async () => {
@@ -88,8 +89,6 @@ describe('validaciones a password diferentes a dejar el campo en blanco', () => 
   });
 
   test('crear dos usuarios diferentes validos con la misma password', async () => {
-    // No hace falta overridear nada, dado que username y email usan una variable counter para cambiar
-    // los inputs en cada llamada.
     const user = await createUser();
     expect(user.username).toBeDefined();
     const user2 = await createUser();

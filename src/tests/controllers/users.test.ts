@@ -1,8 +1,8 @@
-const app = require('../../app');
-const request = require('supertest');
-const { createToken } = require('../../lib/auth/jwt');
-const { createUser } = require('../factories/user.factory');
-const { resetDatabase, closeDatabase } = require('../helpers/db');
+import request from 'supertest';
+import app from '../../app';
+import { createToken } from '../../lib/auth/jwt';
+import { createUser } from '../factories/user.factory';
+import { resetDatabase, closeDatabase } from '../helpers/db';
 
 beforeEach(async () => {
   await resetDatabase();
@@ -12,20 +12,22 @@ beforeEach(async () => {
   }
 });
 
-afterAll(async () => await closeDatabase());
+afterAll(async () => {
+  await closeDatabase();
+});
 
 describe('GET /users/', () => {
   test('obtiene todos los usuarios de forma exitosa', async () => {
     const token = createToken(['user', 'admin'], 1, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/')
       .set('Authorization', `Bearer ${token}`)
       .expect(200)
       .expect('Content-Type', /application\/json/);
 
     expect(response.body).toHaveLength(5);
-    response.body.forEach((u) => {
+    response.body.forEach((u: { id: unknown; username: unknown; email: unknown }) => {
       expect(u).toMatchObject({
         id: expect.any(Number),
         username: expect.any(String),
@@ -35,7 +37,7 @@ describe('GET /users/', () => {
   });
 
   test('error por no mandar token', async () => {
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/')
       .expect(401)
       .expect('Content-Type', /text\/plain/);
@@ -44,7 +46,7 @@ describe('GET /users/', () => {
   });
 
   test('error por mandar un token incorrecto', async () => {
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/')
       .set('Authorization', 'Bearer tokencualquiera')
       .expect(401)
@@ -56,7 +58,7 @@ describe('GET /users/', () => {
   test('error por no tener scope de admin', async () => {
     const token = createToken(['user'], 1, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/')
       .set('Authorization', `Bearer ${token}`)
       .expect(403)
@@ -70,7 +72,7 @@ describe('GET users/:id', () => {
   test('obtengo el usuario de id 3', async () => {
     const token = createToken(['user', 'admin'], 1, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/3')
       .set('Authorization', `Bearer ${token}`)
       .expect(200)
@@ -85,7 +87,7 @@ describe('GET users/:id', () => {
   });
 
   test('error por no mandar token', async () => {
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/3')
       .expect(401)
       .expect('Content-Type', /text\/plain/);
@@ -94,7 +96,7 @@ describe('GET users/:id', () => {
   });
 
   test('error por mandar un token incorrecto', async () => {
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/3')
       .set('Authorization', 'Bearer tokencualquiera')
       .expect(401)
@@ -106,7 +108,7 @@ describe('GET users/:id', () => {
   test('error por no tener scope de admin', async () => {
     const token = createToken(['user'], 1, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/3')
       .set('Authorization', `Bearer ${token}`)
       .expect(403)
@@ -118,7 +120,7 @@ describe('GET users/:id', () => {
   test('error por mandar a la ruta equivocada', async () => {
     const token = createToken(['user', 'admin'], 1, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/d')
       .set('Authorization', `Bearer ${token}`)
       .expect(400)
@@ -133,7 +135,7 @@ describe('GET /users/auth/me', () => {
   test('obtengo los datos del usuario con token valido', async () => {
     const token = createToken(['user'], 1, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/auth/me')
       .set('Authorization', `Bearer ${token}`)
       .expect(200)
@@ -150,13 +152,10 @@ describe('GET /users/auth/me', () => {
     });
   });
 
-  // Sabemos que por koa hay authentication error por token malo, asi que dejemoslo fuera
-  // probemos con token bueno, pero de un usuario con id que no existe
-
   test('error por token valido, pero con usuario no existente', async () => {
     const token = createToken(['user'], 10, '24h');
 
-    const response = await request(app.callback())
+    const response = await request(app)
       .get('/users/auth/me')
       .set('Authorization', `Bearer ${token}`)
       .expect(400);
