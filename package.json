@@ -43,6 +43,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "explicacion-build": "build en tu proyecto ('build': 'tsc') solo compila TypeScript a JavaScript.",
     "start": "NODE_ENV=production node dist/index.js",
     "dev": "NODE_ENV=development tsx watch src/index.ts",
     "dev:test": "NODE_ENV=test tsx watch src/index.ts",

@@ -112,7 +112,8 @@ describe('POST /login', () => {
       })
       .expect(400)
       .expect('Content-Type', /text\/plain/);
-
+    
+    // entra al catch haciendo findOne con undefined y bcrypt.compare con undefined
     expect(response.text.toLowerCase()).toMatch(/could not sign in/);
   });
 
@@ -146,6 +147,6 @@ describe('POST /login', () => {
       .expect(400)
       .expect('Content-Type', /text\/plain/);
 
-    expect(response.text.toLowerCase()).toMatch(/could not sign in/);
+    expect(response.text.toLowerCase()).toMatch(/incorrect email or password/);
   });
 });

@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import app from './app';
 import { sequelize } from './db';
 
+// Casi lo mismo
 dotenv.config();
 
 const PORT = Number(process.env.PORT) || 3000;

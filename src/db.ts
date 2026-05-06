@@ -1,16 +1,34 @@
 import path from 'node:path';
-import type { Sequelize } from 'sequelize';
-import type { Model, ModelStatic } from 'sequelize';
+import type { Sequelize, Model, ModelStatic } from 'sequelize';
 
-type AnyModel = ModelStatic<Model>;
+interface UserAttributes {
+  id: number;
+  username: string;
+  email: string;
+  password: string;
+}
 
-// Sequelize CLI keeps `models/index.js`; load it explicitly for TS entrypoints.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+interface GameAttributes {
+  id: number;
+  title: string;
+  category: string;
+  imgUrl: string;
+}
+
+interface FavoriteAttributes {
+  id: number;
+  user_id: number;
+  game_id: number;
+}
+
+type TypedInstance<T extends object> = Model<T, Partial<T>> & T;
+type TypedModel<T extends object> = ModelStatic<TypedInstance<T>>;
+
 const bundle = require(path.join(__dirname, 'models', 'index.js')) as {
   sequelize: Sequelize;
-  User: AnyModel;
-  Game: AnyModel;
-  Favorite: AnyModel;
+  User: TypedModel<UserAttributes>;
+  Game: TypedModel<GameAttributes>;
+  Favorite: TypedModel<FavoriteAttributes>;
 };
 
 export const sequelize = bundle.sequelize;

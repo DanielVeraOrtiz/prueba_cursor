@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router } from 'express'; // Tiene Router
 import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
 import { User } from '../db';
@@ -8,26 +8,34 @@ dotenv.config();
 
 const router = Router();
 
+//req para acceder a body, user, headers, query params, params
+//res para status, type response, message
 router.post('/signup', async (req, res) => {
   try {
     const authInfo = req.body as {
       username?: string;
       email?: string;
       password?: string;
-    };
+    };  // ctx.request.body. Type assertion para decir que confie y trate al body como eso, en lugar de decir que authInfo
+    //  es ese tipo
 
     const existingUser = await User.findOne({
       where: { email: authInfo.email },
-    });
+    }); // Lo mismo, esta typeado solo por db.ts
 
     if (existingUser) {
       res.status(400).type('text/plain').send('The user by that email already exists');
       return;
+      // ctx.body = 'The user by that email already exists';
+      // ctx.status = 400;
+      // return;
     }
+    
 
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(authInfo.password ?? '', saltRounds);
 
+    // Lo mismo, esta typeado por db.ts
     const user = await User.create({
       username: authInfo.username,
       email: authInfo.email,
@@ -50,6 +58,9 @@ router.post('/signup', async (req, res) => {
     const sequelizeErr = err as { errors?: { message: string }[] };
     const message = sequelizeErr.errors?.[0]?.message ?? 'Bad request';
     res.status(400).type('text/plain').send(message);
+    // Usa mucho ?, debido a que errors es opcional, sino colocas ? te dice que puede ser undefined.
+    // ctx.body = err.errors[0].message; // Que no filtre errores con informacion sensible
+    // ctx.status = 400;
   }
 });
 

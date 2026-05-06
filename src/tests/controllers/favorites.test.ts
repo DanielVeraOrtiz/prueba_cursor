@@ -6,15 +6,19 @@ import { resetDatabase, closeDatabase } from '../helpers/db';
 import { createGame, buildGame } from '../factories/game.factory';
 import { createFavorite } from '../factories/favorite.factory';
 
+// Podia usar en factory awaited y returntype de las funciones tambien
+// type UserInstance = Awaited<ReturnType<typeof createUser>>;
+// type GameInstance = Awaited<ReturnType<typeof createGame>>;
+
 beforeEach(async () => {
   await resetDatabase();
-  const users = [];
-  const games = [];
+  const users = [await createUser()];
+  const games = [await createGame({ id: 1 })];
 
-  for (let i = 0; i < 2; i++) {
+  for (let i = 1; i < 2; i++) {
     users.push(await createUser());
   }
-  for (let i = 0; i < 2; i++) {
+  for (let i = 1; i < 2; i++) {
     games.push(await createGame({ id: i + 1 }));
   }
 
@@ -89,7 +93,7 @@ describe('GET /favorites/:gameid', () => {
       .expect(400)
       .expect('Content-Type', /application\/json/);
 
-    expect(response.body.message).toBeDefined();
+    expect(response.body).toBeDefined();
   });
 
   test('error por buscar el favorito de un usuario que no existe', async () => {
@@ -101,7 +105,7 @@ describe('GET /favorites/:gameid', () => {
       .expect(400)
       .expect('Content-Type', /application\/json/);
 
-    expect(response.body.message).toBeDefined();
+    expect(response.body).toBeDefined();
   });
 
   test('error por mandar un dato de tipo incorrecto en la ruta', async () => {

@@ -42,7 +42,7 @@ describe('GET /users/', () => {
       .expect(401)
       .expect('Content-Type', /text\/plain/);
 
-    expect(response.text.toLowerCase()).toMatch(/error/);
+    expect(response.text.toLowerCase()).toMatch(/no authorization/);
   });
 
   test('error por mandar un token incorrecto', async () => {
@@ -52,7 +52,7 @@ describe('GET /users/', () => {
       .expect(401)
       .expect('Content-Type', /text\/plain/);
 
-    expect(response.text.toLowerCase()).toMatch(/error/);
+    expect(response.text.toLowerCase()).toMatch('jwt malformed');
   });
 
   test('error por no tener scope de admin', async () => {
@@ -92,7 +92,7 @@ describe('GET users/:id', () => {
       .expect(401)
       .expect('Content-Type', /text\/plain/);
 
-    expect(response.text.toLowerCase()).toMatch(/error/);
+    expect(response.text.toLowerCase()).toMatch(/no authorization/);
   });
 
   test('error por mandar un token incorrecto', async () => {
@@ -102,7 +102,7 @@ describe('GET users/:id', () => {
       .expect(401)
       .expect('Content-Type', /text\/plain/);
 
-    expect(response.text.toLowerCase()).toMatch(/error/);
+    expect(response.text.toLowerCase()).toMatch('jwt malformed');
   });
 
   test('error por no tener scope de admin', async () => {
